@@ -18,7 +18,6 @@ env:
 jobs:
   say-hello:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -31,3 +30,28 @@ jobs:
           echo "Triggered by $ACTOR"
           echo "Application: $APP_NAME"
           echo "$GREETING"
+
+  create-file:
+    needs: say-hello
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create file
+        run: echo "File created successfully" > new-file.txt
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-file
+          path: new-file.txt
+  
+  read-file:
+    needs: create-file
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: demo-file
+
+      - name: Read file
+        run: cat new-file.txt
